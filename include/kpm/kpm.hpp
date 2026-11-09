@@ -10,8 +10,8 @@ namespace kpm {
 
 /// Parameters for the stochastic KPM expansion (KPM.md section R2).
 /// The Hamiltonian is rescaled as H' = (H - b*I)/a so that
-/// spec(H') is contained in [-1, 1]; for the square lattice a = 4*(1+eta)
-/// with safety margin eta = 0.01.
+/// spec(H') is contained in [-1, 1]; for the square lattice the bound is
+/// a > 4 + |b| (the default a = 4*(1+eta), b = 0, uses eta = 0.01).
 struct KpmParams {
   int n_cheb = 1000;         // highest Chebyshev moment index computed
   int n_random = 32;         // stochastic trace vectors (random +/-1)

@@ -178,6 +178,39 @@ int main() {
   check(std::abs(w_kpm - w_hist) < 0.02,
         "R2 Van Hove window weight agrees with R1", buf);
 
+  // ---------- contract: the rescale bound must include the shift ----------
+  // spec(H - bI) sits in [-4-b, 4-b], so containment of H' = (H-bI)/a in
+  // [-1,1] needs a > 4 + |b|, not just a > 4. Unchecked, a = 4.5 with b = 1
+  // lets the eigenvalue -5 map to -10/9 < -1 and the recurrence diverges.
+  {
+    kpm::KpmParams bad_shift = p;
+    bad_shift.a = 4.5;
+    bad_shift.b = 1.0;
+    bool threw = false;
+    try {
+      kpm::chebyshev_moments(H, bad_shift);
+    } catch (const std::invalid_argument&) {
+      threw = true;
+    }
+    check(threw, "CPU rejects a <= 4 + |b|", "a=4.5, b=1.0: expect invalid_argument");
+
+    // An accepted shifted run stays exact: Tr(H-bI)^2 = 4L(L-1) + b^2 N
+    // (Tr H = 0), so mu_2 = 2(4(L-1)/L + b^2)/a^2 - 1. Same ~4 sigma bound
+    // as the unshifted mu_2 gate.
+    kpm::KpmParams shifted = p;
+    shifted.a = 5.5;
+    shifted.b = 1.0;
+    const auto mu_b = kpm::chebyshev_moments(H, shifted);
+    const double mu2_exact_b =
+        2.0 * (4.0 * (L - 1) / L + shifted.b * shifted.b) /
+            (shifted.a * shifted.a) -
+        1.0;
+    const double mu2_err_b = std::abs(mu_b[2] - mu2_exact_b);
+    std::snprintf(buf, sizeof buf, "mu_2 = %.6f vs exact %.6f, err %.3e",
+                  mu_b[2], mu2_exact_b, mu2_err_b);
+    check(mu2_err_b < 0.04, "shifted (b=1) mu_2 matches analytic", buf);
+  }
+
   // ---------- R2c: moment convergence vs R ----------
   kpm::KpmParams p4 = p, p128 = p;
   p4.n_random = 4;

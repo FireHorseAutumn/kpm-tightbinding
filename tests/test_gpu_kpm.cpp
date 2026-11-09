@@ -73,6 +73,26 @@ int main() {
     bad.a = 4.0;
     check(throws_invalid(bad), "GPU rejects a <= spectral bound 4",
           "expect invalid_argument");
+    // With a shift b, containment of H' = (H-bI)/a in [-1,1] needs
+    // a > 4 + |b|: spec(H-bI) reaches -4-b. a = 4.5, b = 1 must throw.
+    bad = kpm::KpmParams{};
+    bad.a = 4.5;
+    bad.b = 1.0;
+    check(throws_invalid(bad), "GPU rejects a <= 4 + |b|",
+          "a=4.5, b=1.0: expect invalid_argument");
+
+    // A shifted run on the GPU must match the CPU path; b is otherwise
+    // exercised nowhere (b = 0 in every other gate).
+    kpm::KpmParams shifted;
+    shifted.a = 5.5;
+    shifted.b = 1.0;
+    const auto mu_cpu_b = kpm::chebyshev_moments(H, shifted);
+    const auto r_gpu_b =
+        kpm::chebyshev_moments_gpu(H, shifted, kpm::GpuKernelMode::FusedDot);
+    const double d_b = linf_diff(r_gpu_b.moments, mu_cpu_b);
+    std::snprintf(buf, sizeof buf, "linf |mu_gpu - mu_cpu| = %.3e (b=1)", d_b);
+    check(d_b < 1e-12, "FP64 GPU moments match CPU on a shifted run (b=1)",
+          buf);
 
     const auto mu_cpu = kpm::chebyshev_moments(H, p);
 

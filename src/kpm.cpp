@@ -51,9 +51,10 @@ std::vector<double> chebyshev_moments(const CsrMatrix& H,
     throw std::invalid_argument("chebyshev_moments: n_cheb must be >= 1");
   if (p.n_random < 1)
     throw std::invalid_argument("chebyshev_moments: n_random must be >= 1");
-  if (p.a <= 4.0)
+  if (p.a <= 4.0 + std::abs(p.b))
     throw std::invalid_argument(
-        "chebyshev_moments: a must exceed the spectral bound 4 (eta > 0)");
+        "chebyshev_moments: a must exceed the spectral bound 4 + |b| "
+        "(eta > 0)");
   const int n = H.n;
   std::vector<double> mu(p.n_cheb + 1, 0.0);
   std::mt19937_64 rng(p.seed);
