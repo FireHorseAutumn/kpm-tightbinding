@@ -17,6 +17,8 @@ struct CsrMatrix {
 /// LxL square-lattice tight-binding Hamiltonian with open boundary
 /// conditions, hopping t = -1, zero on-site energy. Row-major site index
 /// (i,j) -> i*L + j. At most 5 entries per row (KPM.md, Model section).
+/// Throws invalid_argument for L < 2 and for L > 23170, where 4*L*(L-1)
+/// would overflow the int nnz count.
 CsrMatrix square_lattice(int L);
 
 /// y = A x.

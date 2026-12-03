@@ -83,6 +83,36 @@ double l2_diff(const std::vector<double>& x, const std::vector<double>& y) {
 int main() {
   char buf[256];
 
+  // ---------- contract: lattice size limits ----------
+  // row_ptr holds nnz counts as int, so 4*L*(L-1) must fit in int; that
+  // caps L at 23170. L = 50000 must throw invalid_argument. Unguarded, the
+  // failure was optimization-dependent UB: at -O0 L*L wrapped negative and
+  // reserve died with an unrelated length_error; at -O3 the build
+  // attempted the full ~1e10-entry lattice and was killed past 24 GB RSS
+  // (the 2026-11-09 session OOM-kills), reproduced 2026-12-03 as a
+  // SIGKILL under a 20 GB memory scope.
+  {
+    bool threw = false;
+    try {
+      kpm::square_lattice(50000);
+    } catch (const std::invalid_argument&) {
+      threw = true;
+    } catch (const std::exception&) {
+    }
+    check(threw, "square_lattice rejects L beyond the int nnz bound",
+          "L=50000: expect invalid_argument");
+
+    threw = false;
+    try {
+      kpm::square_lattice(23171);
+    } catch (const std::invalid_argument&) {
+      threw = true;
+    } catch (const std::exception&) {
+    }
+    check(threw, "square_lattice rejects L at the int nnz bound + 1",
+          "L=23171: expect invalid_argument (23170 is the largest legal L)");
+  }
+
   // ---------- R1: exact diagonalization ----------
   const auto ev8 = kpm::exact_eigenvalues(kpm::square_lattice(8));
 
