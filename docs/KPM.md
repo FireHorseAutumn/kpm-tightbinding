@@ -58,8 +58,10 @@ KPM path.
   damping gives a finite KPM peak, the comparison near zero uses integrated
   weight in a window rather than the point value.
 - An optional analytic reference is the infinite-lattice DOS
-  `rho(E)=(1/(2 pi^2)) K(1-(E/4)^2)`, where K is the complete elliptic integral
-  of the first kind. Compare away from E=0 and +/-4.
+  `rho(E)=(1/(2 pi^2)) K(k)`, where K is the complete elliptic integral
+  of the first kind with modulus `k=sqrt(1-(E/4)^2)` (elliptic parameter
+  `m=1-(E/4)^2`; feeding m itself as the modulus suppresses the curve
+  ~10% mid-band). Compare away from E=0 and +/-4.
 
 ## Naive GPU path
 

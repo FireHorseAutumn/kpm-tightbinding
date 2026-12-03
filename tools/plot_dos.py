@@ -29,8 +29,10 @@ def elliptic_k_modulus(k):
 
 
 def analytic_dos(E):
-    k = 1.0 - (E / 4.0) ** 2
-    return elliptic_k_modulus(k) / (2.0 * np.pi**2)
+    # rho(E) = K(k) / (2 pi^2) with modulus k = sqrt(1 - (E/4)^2). Feeding
+    # the parameter 1 - (E/4)^2 as the modulus suppresses the curve ~10%
+    # mid-band (the plotted integral was 0.909, not 1).
+    return elliptic_k_modulus(np.sqrt(1.0 - (E / 4.0) ** 2)) / (2.0 * np.pi**2)
 
 
 def main():
