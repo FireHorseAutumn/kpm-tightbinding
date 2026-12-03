@@ -1,6 +1,7 @@
 #include "kpm/kpm.hpp"
 #include "kpm/lattice.hpp"
 
+#include <algorithm>
 #include <chrono>
 #include <cstdio>
 #include <cstring>
@@ -59,8 +60,12 @@ int main(int argc, char** argv) {
     std::printf("KPM L=%d N=%d n_cheb=%d R=%d a=%.4f b=%.1f seed=%llu\n", L,
                 H.n, p.n_cheb, p.n_random, p.a, p.b,
                 (unsigned long long)p.seed);
-    std::printf("mu_0..3 = %.12f %+.3e %+.12f %+.3e\n", mu[0], mu[1], mu[2],
-                mu[3]);
+    // n_cheb comes from the CLI and may be < 3: print only the moments
+    // that exist (mu[3] on an n_cheb = 2 run read past the vector).
+    std::printf("mu_0..%d =", std::min(3, p.n_cheb));
+    for (int k = 0; k <= std::min(3, p.n_cheb); ++k)
+      std::printf(k % 2 == 0 ? " %.12f" : " %+.3e", mu[k]);
+    std::printf("\n");
     std::printf("integral rho dE = %.9f (target 1)\n", kpm::integrate_dos(dos));
     std::printf("moments %.1f ms, dos grid %.1f ms -> %s\n",
                 std::chrono::duration<double, std::milli>(t1 - t0).count(),
