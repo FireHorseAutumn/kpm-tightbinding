@@ -326,6 +326,10 @@ template <typename Real>
 kpm::GpuBenchResult bench_impl(const kpm::CsrMatrix& H,
                                const kpm::KpmParams& p, kpm::GpuKernelMode mode,
                                int n_reps) {
+  // Unchecked, n_reps = 0 leaves the reps vector empty and the
+  // median/min/max reads dereference it.
+  if (n_reps < 1)
+    throw std::invalid_argument("kpm_gpu: n_reps must be >= 1");
   MomentRunner<Real> runner(H, p.a, p.b, p.n_cheb, p.n_random, p.seed);
   runner.run(mode); // warmup, untimed (result discarded)
   std::vector<double> times;
@@ -368,6 +372,8 @@ GpuBenchResult bench_moment_loop_fp32(const CsrMatrix& H, const KpmParams& p,
 }
 
 TriadBenchResult bench_triad_fp64(int n_reps) {
+  if (n_reps < 1)
+    throw std::invalid_argument("bench_triad_fp64: n_reps must be >= 1");
   const size_t n = size_t{64} << 20; // 64M doubles = 512 MiB per array
   double *a = nullptr, *b = nullptr, *c = nullptr;
   KPM_CUDA_CHECK(cudaMalloc(&a, sizeof(double) * n));

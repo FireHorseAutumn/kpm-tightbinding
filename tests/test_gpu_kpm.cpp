@@ -81,6 +81,30 @@ int main() {
     check(throws_invalid(bad), "GPU rejects a <= 4 + |b|",
           "a=4.5, b=1.0: expect invalid_argument");
 
+    // n_reps = 0 must throw before touching the device: unchecked, the
+    // reps vector stays empty and the median/min/max reads dereference it
+    // (SIGSEGV on the unguarded code).
+    const auto throws_on_zero_reps = [&H](int which) {
+      const kpm::KpmParams q;
+      try {
+        if (which == 0)
+          kpm::bench_moment_loop_fp64(H, q, kpm::GpuKernelMode::Fused, 0);
+        else if (which == 1)
+          kpm::bench_moment_loop_fp32(H, q, kpm::GpuKernelMode::Fused, 0);
+        else
+          kpm::bench_triad_fp64(0);
+      } catch (const std::invalid_argument&) {
+        return true;
+      }
+      return false;
+    };
+    check(throws_on_zero_reps(0), "bench fp64 rejects n_reps = 0",
+          "expect invalid_argument");
+    check(throws_on_zero_reps(1), "bench fp32 rejects n_reps = 0",
+          "expect invalid_argument");
+    check(throws_on_zero_reps(2), "triad bench rejects n_reps = 0",
+          "expect invalid_argument");
+
     // A shifted run on the GPU must match the CPU path; b is otherwise
     // exercised nowhere (b = 0 in every other gate).
     kpm::KpmParams shifted;
