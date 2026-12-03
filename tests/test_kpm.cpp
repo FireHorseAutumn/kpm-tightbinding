@@ -113,6 +113,32 @@ int main() {
           "L=23171: expect invalid_argument (23170 is the largest legal L)");
   }
 
+  // ---------- contract: histogram bin width ----------
+  // rho = count / (N * dE) needs N >= 1 and a positive finite dE.
+  // Unguarded, dE = 0 made 8/dE inf and the llround bin count UB
+  // (observed: a silent 1-bin histogram for empty evals, a misleading
+  // out_of_range otherwise); empty evals normalized every bin to NaN.
+  {
+    const auto hist_throws = [](const std::vector<double>& ev, double dE) {
+      try {
+        kpm::dos_histogram(ev, dE);
+      } catch (const std::invalid_argument&) {
+        return true;
+      } catch (const std::exception&) {
+      }
+      return false;
+    };
+    check(hist_throws({0.0}, 0.0), "dos_histogram rejects dE = 0",
+          "expect invalid_argument");
+    check(hist_throws({0.0}, -0.1), "dos_histogram rejects dE < 0",
+          "expect invalid_argument");
+    check(hist_throws({}, 0.1), "dos_histogram rejects empty eigenvalues",
+          "expect invalid_argument");
+    check(hist_throws({0.0}, 1e-300),
+          "dos_histogram rejects dE whose bin count overflows int",
+          "expect invalid_argument");
+  }
+
   // ---------- R1: exact diagonalization ----------
   const auto ev8 = kpm::exact_eigenvalues(kpm::square_lattice(8));
 
