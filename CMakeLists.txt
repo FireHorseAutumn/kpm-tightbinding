@@ -80,3 +80,11 @@ add_executable(test_gpu_kpm tests/test_gpu_kpm.cpp)
 target_link_libraries(test_gpu_kpm PRIVATE kpm_gpu)
 target_compile_options(test_gpu_kpm PRIVATE -Wall -Wextra)
 add_test(NAME gpu COMMAND test_gpu_kpm)
+
+add_test(
+  NAME dos_short_moments
+  COMMAND ${CMAKE_COMMAND}
+    -DDOS_KPM=$<TARGET_FILE:dos_kpm>
+    -DOUT=${CMAKE_CURRENT_BINARY_DIR}/dos_kpm_short_moments.csv
+    -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/check_dos_short_moments.cmake
+)

@@ -13,6 +13,7 @@ int main(int argc, char** argv) {
   int L = 14;
   kpm::KpmParams p;
   int n_grid = 2048;
+  std::string out_path;
   for (int i = 1; i < argc; ++i) {
     try {
       if (std::strncmp(argv[i], "--L=", 4) == 0)
@@ -25,13 +26,18 @@ int main(int argc, char** argv) {
         p.seed = std::stoull(argv[i] + 7);
       else if (std::strncmp(argv[i], "--grid=", 7) == 0)
         n_grid = std::stoi(argv[i] + 7);
-      else
+      else if (std::strncmp(argv[i], "--out=", 6) == 0) {
+        out_path = argv[i] + 6;
+        if (out_path.empty())
+          throw std::invalid_argument("--out requires a non-empty path");
+      } else
         throw std::invalid_argument(std::string("unknown argument: ") +
                                     argv[i]);
     } catch (const std::exception& e) {
       std::fprintf(stderr, "dos_kpm: %s\n", e.what());
       std::fprintf(stderr, "usage: dos_kpm [--L=14] [--n-cheb=1000] "
-                           "[--R=32] [--seed=N] [--grid=2048]\n");
+                           "[--R=32] [--seed=N] [--grid=2048] "
+                           "[--out=FILE]\n");
       return 1;
     }
   }
@@ -45,8 +51,9 @@ int main(int argc, char** argv) {
     const auto dos = kpm::kpm_dos(mu, g, p.a, p.b, n_grid);
     const auto t2 = std::chrono::steady_clock::now();
 
-    const std::string path =
-        std::string(KPM_DATA_DIR) + "/kpm_dos_L" + std::to_string(L) + ".csv";
+    const std::string path = out_path.empty()
+        ? std::string(KPM_DATA_DIR) + "/kpm_dos_L" + std::to_string(L) + ".csv"
+        : out_path;
     std::ofstream f(path);
     if (!f)
       throw std::runtime_error("cannot open " + path);

@@ -64,8 +64,8 @@ and at benchmark-class sizes L=128 (64 blocks) and L=256 (256 blocks) with
 reduced moment counts, linf 1.3e-14 and 6.6e-14.
 
 FP32 moments are within 1.9e-6 of the CPU FP64 reference. FP64 remains the
-default for the physics runs. CTest passes 2/2, including the analytic-traffic
-regression test.
+default for the physics runs. CTest passes 3/3, including the analytic-traffic
+regression test and the short-moment `dos_kpm --out` driver regression.
 
 ## NVIDIA benchmark
 
@@ -151,4 +151,9 @@ cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
       -DCMAKE_CUDA_COMPILER_LAUNCHER=ccache
 cmake --build build
 ctest --test-dir build --output-on-failure
+./build/dos_kpm --L=14 --n-cheb=2 --out=build/dos_short_moments.csv
 ```
+
+`dos_kpm` keeps its default `data/kpm_dos_L<L>.csv` output when `--out` is
+omitted. An explicit output path supports tests and numerical experiments
+without modifying the reference CSVs.
