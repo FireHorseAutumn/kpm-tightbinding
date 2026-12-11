@@ -28,7 +28,7 @@ std::vector<double> jackson_kernel(int n_cheb);
 /// mu_n = (1/N)(1/R) sum_r <r|T_n(H')|r>, via the vector recurrence
 /// t_0 = r, t_1 = H' r, t_{n+1} = 2 H' t_n - t_{n-1}.
 /// Returns mu_0..mu_{n_cheb} (size n_cheb + 1). Deterministic for a
-/// fixed seed.
+/// fixed seed. Throws invalid_argument for H.n < 1 or invalid parameters.
 std::vector<double> chebyshev_moments(const CsrMatrix& H,
                                       const KpmParams& p);
 

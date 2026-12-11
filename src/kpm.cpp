@@ -47,6 +47,8 @@ std::vector<double> jackson_kernel(int n_cheb) {
 
 std::vector<double> chebyshev_moments(const CsrMatrix& H,
                                       const KpmParams& p) {
+  if (H.n < 1)
+    throw std::invalid_argument("chebyshev_moments: H.n must be >= 1");
   if (p.n_cheb < 1)
     throw std::invalid_argument("chebyshev_moments: n_cheb must be >= 1");
   if (p.n_random < 1)

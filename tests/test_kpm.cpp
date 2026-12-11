@@ -139,6 +139,21 @@ int main() {
           "expect invalid_argument");
   }
 
+  // ---------- contract: empty KPM matrices ----------
+  {
+    const kpm::CsrMatrix empty;
+    const kpm::KpmParams q;
+    bool threw = false;
+    try {
+      kpm::chebyshev_moments(empty, q);
+    } catch (const std::invalid_argument&) {
+      threw = true;
+    } catch (const std::exception&) {
+    }
+    check(threw, "CPU rejects an empty KPM matrix",
+          "hand-built CsrMatrix with n=0: expect invalid_argument");
+  }
+
   // ---------- R1: exact diagonalization ----------
   const auto ev8 = kpm::exact_eigenvalues(kpm::square_lattice(8));
 

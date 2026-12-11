@@ -81,6 +81,25 @@ int main() {
     check(throws_invalid(bad), "GPU rejects a <= 4 + |b|",
           "a=4.5, b=1.0: expect invalid_argument");
 
+    const auto empty_throws = [](bool fp32) {
+      const kpm::CsrMatrix empty;
+      const kpm::KpmParams q;
+      try {
+        if (fp32)
+          kpm::chebyshev_moments_gpu_fp32(empty, q, kpm::GpuKernelMode::Fused);
+        else
+          kpm::chebyshev_moments_gpu(empty, q, kpm::GpuKernelMode::Fused);
+      } catch (const std::invalid_argument&) {
+        return true;
+      } catch (const std::exception&) {
+      }
+      return false;
+    };
+    check(empty_throws(false), "GPU FP64 rejects an empty KPM matrix",
+          "hand-built CsrMatrix with n=0: expect invalid_argument");
+    check(empty_throws(true), "GPU FP32 rejects an empty KPM matrix",
+          "hand-built CsrMatrix with n=0: expect invalid_argument");
+
     // n_reps = 0 must throw before touching the device: unchecked, the
     // reps vector stays empty and the median/min/max reads dereference it
     // (SIGSEGV on the unguarded code).

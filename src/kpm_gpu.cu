@@ -179,6 +179,9 @@ public:
                int n_random, std::uint64_t seed)
       : n_(H.n), nnz_(H.nnz()), n_cheb_(n_cheb), n_random_(n_random),
         a_(static_cast<Real>(a)), b_(static_cast<Real>(b)) {
+    // Empty matrices must fail before zero-sized allocations or grid=0 launches.
+    if (H.n < 1)
+      throw std::invalid_argument("kpm_gpu: H.n must be >= 1");
     // Same KpmParams contract as the CPU path. Unchecked, n_cheb = 0 writes
     // one scalar past the mu_dev_ allocation (sized n_cheb + 1) and
     // n_random = 0 returns NaN moments.

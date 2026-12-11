@@ -25,6 +25,9 @@ struct GpuMomentResult {
   double seconds = 0.0;        // device time of the whole moment loop
 };
 
+/// Both moment entry points reject H.n < 1 with invalid_argument before any
+/// device allocation or launch.
+///
 /// FP64 stochastic Chebyshev moments on the GPU. Random +/-1 vectors are
 /// drawn on the host with the identical mt19937_64 sequence as the CPU
 /// path, so for the same seed the r vectors are bitwise identical; the
