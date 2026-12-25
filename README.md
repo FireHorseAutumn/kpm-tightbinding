@@ -1,5 +1,10 @@
 # kpm-tightbinding
 
+> **Archived snapshot.** This checkout preserves the historical R5 HIP/AMD
+> experiment. Do not use it for new fixes or current performance claims.
+> Current tight-binding work uses the sibling `../kpm-tightbinding/` checkout
+> on `correctness-pass`. Portfolio classification lives in `../../../README.md`.
+
 This repository computes the density of states of a two-dimensional square-lattice
 tight-binding model with the Kernel Polynomial Method (KPM). It includes an
 exact-diagonalization reference, a stochastic CPU implementation, and hand-written
